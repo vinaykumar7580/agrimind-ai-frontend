@@ -1,48 +1,15 @@
-import { NextResponse } from "next/server";
+import { proxyBackend, unauthorized } from "../../../lib/proxyBackend";
+
+// A scan takes about 10-20 s, plus up to a minute when the free Render server
+// is waking up. Without this, the route can be cut off before the backend answers.
+export const maxDuration = 150;
 
 export async function POST(req) {
-    try {
-        const token = req.cookies.get("token")?.value;
-        const formData = await req.formData();
+  const token = req.cookies.get("token")?.value;
+  if (!token) return unauthorized();
 
-        if (!token) {
-            return NextResponse.json(
-                {
-                    success: false,
-                    message: "Unauthorized. Token not found.",
-                },
-                { status: 401 }
-            );
-        }
-
-
-        const response = await fetch(
-            `${process.env.NEXT_PUBLIC_BACKEND_BASE_URL}/scan/analyze`,
-            {
-                method: "POST",
-                headers: {
-                    Authorization: `Bearer ${token}`,
-                },
-                body: formData,
-            }
-        );
-
-        const data = await response.json();
-
-        return NextResponse.json(data, {
-            status: response.status,
-        });
-    } catch (error) {
-        console.error(error);
-
-        return NextResponse.json(
-            {
-                success: false,
-                message: "Internal Server Error",
-            },
-            {
-                status: 500,
-            }
-        );
-    }
+  // proxyBackend forwards the backend's status and message, and copes with
+  // replies that aren't JSON (e.g. a gateway error page while Render wakes up).
+  const formData = await req.formData();
+  return proxyBackend("/scan/analyze", { method: "POST", token, formData });
 }

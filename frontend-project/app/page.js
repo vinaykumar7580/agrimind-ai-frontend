@@ -10,6 +10,7 @@ import {
   Sprout,
 } from "lucide-react";
 
+import { toast } from "sonner";
 import Navbar from "../components/Navbar";
 import UploadPanel from "../components/UploadPanel";
 import WeatherPanel from "../components/WeatherPanel";
@@ -196,16 +197,18 @@ export default function Home() {
         }
       );
 
-      const data = await response.json();
+      const data = await response.json().catch(() => ({}));
 
       if (!response.ok) {
-        throw new Error(data.detail || "Analysis failed");
+        throw new Error(data.detail || data.message || "Analysis failed. Please try again.");
       }
 
       setScanId(data?.scan_id)
       setResult(data?.result);
     } catch (err) {
       console.error(err);
+      // Show the reason, e.g. "The AI service has reached its usage limit".
+      toast.error(err.message || "Analysis failed. Please try again.");
     } finally {
       setIsAnalyzing(false);
     }
