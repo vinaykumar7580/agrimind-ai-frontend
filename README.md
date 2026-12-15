@@ -2,6 +2,12 @@
 
 **Smart crop intelligence for modern farmers.**
 
+**🔗 Live demo:** [agrimind-ai-frontend.vercel.app](https://agrimind-ai-frontend.vercel.app) · **Backend repo:** [agrimind-ai-backend](https://github.com/vinaykumar7580/agrimind-ai-backend) · **API docs:** [agri-mindbackend-app5.onrender.com/docs](https://agri-mindbackend-app5.onrender.com/docs)
+
+> The backend runs on Render's free plan, so the first request after a quiet spell can take about a minute while it wakes up.
+
+![AgriMind AI sign-in screen](docs/hero.png)
+
 AgriMind AI is a web app that helps farmers look after their crops. You upload a photo of a crop and the app finds diseases and suggests treatments. It also shows soil health, local weather, market (mandi) prices with forecasts, and has an AI chat assistant and a farmer community.
 
 This repository has the **frontend**, built with Next.js. It talks to a separate **FastAPI backend** that runs the AI models and stores the data.
